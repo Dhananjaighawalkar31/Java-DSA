@@ -16,3 +16,4 @@
 | 10 | Bipartite Graph | BFS (Two-Coloring) | Assign two alternating colors to adjacent vertices; a same-color conflict means the graph is not bipartite. |
 | 11 | Distance of Nearest 1 in Grid | Multi-Source BFS | Start BFS from all cells containing 1 simultaneously to calculate the minimum distance to every other cell. |
 | 12 | Surrounded Regions | DFS | Start DFS from boundary O cells and preserve all connected O cells; convert the remaining O cells into X. |
+| 13  | Number of Enclaves | Boundary DFS | Start DFS from boundary land cells to mark all land connected to the boundary. Count the remaining unvisited land cells as enclaves. |
