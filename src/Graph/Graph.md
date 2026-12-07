@@ -19,3 +19,4 @@
 | 13 | Number of Enclaves | Boundary DFS | Start DFS from boundary land cells to mark all land connected to the boundary. Count the remaining unvisited land cells as enclaves. |
 | 14 | Connected Cells in a Grid | DFS – 8 Directions | Explore all eight neighbouring cells to calculate the size of each connected component and track the maximum region size. |
 | 15 | Is Graph Bipartite? (LeetCode 785) | BFS – Two Colouring | Colour adjacent vertices with opposite colours. If two adjacent vertices have the same colour, the graph is not bipartite. |
+| 16 | Detect Cycle in a Directed Graph (GFG) | DFS – Visited & Path Visited | If DFS encounters a node already present in the current recursion path, a directed cycle exists. |
