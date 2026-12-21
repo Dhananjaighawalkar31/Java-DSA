@@ -670,6 +670,9 @@ Before coding a graph problem, ask:
 | 17 | Find Eventual Safe States (LeetCode 802) | DFS + Cycle Detection |
 | 18 | Find All Groups of Farmland (LeetCode 1992) | Iterative DFS |
 | 19 | Topological Sort (GFG) | DFS + Stack |
+| 20 | Topological Sort using BFS (Kahn's Algorithm) | BFS – Indegree & Queue |
+| # | Problem | Approach | Intuition |
+
 
 **Current roadmap: 19 problems.**
 
