@@ -671,6 +671,7 @@ Before coding a graph problem, ask:
 | 18 | Find All Groups of Farmland (LeetCode 1992) | Iterative DFS |
 | 19 | Topological Sort (GFG) | DFS + Stack |
 | 20 | Topological Sort using BFS (Kahn's Algorithm) | BFS – Indegree & Queue |
+| 21 | Detect Cycle in Directed Graph using BFS | BFS – Kahn's Algorithm |
 | # | Problem | Approach | Intuition |
 
 
