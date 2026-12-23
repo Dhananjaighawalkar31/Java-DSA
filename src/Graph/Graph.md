@@ -1,6 +1,6 @@
 # Graph DSA — Complete Learning Notes
 
-A revision guide for the 19 graph problems in the current `Java-DSA` roadmap. Each section explains how to recognize the pattern, how to begin, the core intuition, and representative tests.
+A revision guide for the 23 graph problems completed in the current `Java-DSA` roadmap. Each section explains how to recognize the pattern, how to begin, the core intuition, and representative tests.
 
 ## Quick pattern recognition
 
@@ -290,8 +290,8 @@ Also test `[[0,0],[0,0]]` with new colour `0`: image must remain unchanged.
 1. Run BFS from every unvisited vertex.
 2. Store `(node,parent)` in the queue.
 3. For each neighbour:
-    - If unvisited, mark it and enqueue it with the current node as parent.
-    - If already visited and it is not the parent, a cycle exists.
+   - If unvisited, mark it and enqueue it with the current node as parent.
+   - If already visited and it is not the parent, a cycle exists.
 4. Check every component.
 
 **Intuition:** In an undirected graph, seeing the parent again is expected because edges work in both directions. A visited neighbour other than the parent indicates another route and a cycle.
@@ -371,8 +371,8 @@ Also test `[[0,0],[0,0]]` with new colour `0`: image must remain unchanged.
 1. Run DFS from every boundary `O`.
 2. Temporarily mark all boundary-connected `O` cells as safe (for example, `T`).
 3. Scan the board:
-    - Convert remaining `O` to `X`.
-    - Convert `T` back to `O`.
+   - Convert remaining `O` to `X`.
+   - Convert `T` back to `O`.
 
 **Intuition:** An `O` region is surrounded only if it cannot reach the boundary. Boundary-connected regions must be preserved.
 
@@ -622,6 +622,176 @@ Other valid orders may exist. Check every edge `u -> v`: `u` must appear before 
 
 **Complexity:** `O(V+E)` time and `O(V)` auxiliary space.
 
+
+---
+
+## 20. Topological Sort using BFS — Kahn's Algorithm
+
+**Approach:** BFS – Indegree + Queue
+
+**Recognize it:** A directed acyclic graph (DAG) needs an ordering where every vertex appears before all vertices it points to.
+
+**How to start**
+1. Build or use the adjacency list.
+2. Calculate the indegree of every vertex (number of incoming edges).
+3. Add every vertex with indegree `0` to a queue.
+4. Repeatedly remove a vertex, append it to the answer, and reduce the indegree of each outgoing neighbour.
+5. Whenever a neighbour's indegree becomes `0`, enqueue it.
+6. The answer is the topological ordering. If fewer than `V` vertices are processed, the graph contains a cycle.
+
+**Intuition:** A vertex with indegree `0` has no remaining prerequisites, so it is safe to place next. Removing it effectively removes its outgoing edges, which may make more vertices ready.
+
+**Basic Java pattern**
+```java
+int[] indegree = new int[v];
+for (int node = 0; node < v; node++) {
+    for (int next : adj.get(node)) {
+        indegree[next]++;
+    }
+}
+
+Queue<Integer> queue = new ArrayDeque<>();
+for (int node = 0; node < v; node++) {
+    if (indegree[node] == 0) queue.offer(node);
+}
+
+List<Integer> order = new ArrayList<>();
+while (!queue.isEmpty()) {
+    int node = queue.poll();
+    order.add(node);
+    for (int next : adj.get(node)) {
+        indegree[next]--;
+        if (indegree[next] == 0) queue.offer(next);
+    }
+}
+
+// A DAG has a topological ordering containing all V vertices.
+if (order.size() != v) {
+    // A directed cycle exists.
+}
+```
+
+**Test**
+```text
+V = 6
+Edges: 5->2, 5->0, 4->0, 4->1, 2->3, 3->1
+One valid order: [4,5,2,0,3,1]
+```
+Other valid orders may exist. For every edge `u -> v`, `u` must appear before `v`.
+
+**Complexity:** `O(V+E)` time and `O(V)` auxiliary space (excluding the adjacency list).
+
+---
+
+## 21. Detect Cycle in a Directed Graph using BFS
+
+**Approach:** BFS – Kahn's Algorithm
+
+**Recognize it:** You need to determine whether a directed graph contains a cycle, using indegrees rather than DFS recursion-path tracking.
+
+**How to start**
+1. Calculate every vertex's indegree.
+2. Enqueue all vertices whose indegree is `0`.
+3. Process the queue, counting each removed vertex.
+4. Reduce the indegree of each outgoing neighbour and enqueue it when the indegree becomes `0`.
+5. If the processed count is smaller than `V`, at least one directed cycle exists.
+
+**Intuition:** Vertices in a directed cycle cannot become available by removing zero-indegree vertices: each still depends on another vertex in that cycle. Therefore, the queue-based process cannot remove every vertex.
+
+**Basic Java pattern**
+```java
+int processed = 0;
+while (!queue.isEmpty()) {
+    int node = queue.poll();
+    processed++;
+    for (int next : adj.get(node)) {
+        indegree[next]--;
+        if (indegree[next] == 0) queue.offer(next);
+    }
+}
+return processed != v;
+```
+
+**Tests**
+- `0 -> 1 -> 2 -> 3` → `false` (no cycle).
+- `0 -> 1 -> 2 -> 0` → `true` (cycle).
+- A disconnected graph with one acyclic component and one cyclic component → `true`.
+- A graph consisting only of isolated vertices → `false`.
+
+**Complexity:** `O(V+E)` time and `O(V)` auxiliary space.
+
+---
+
+## 22. Course Schedule — LeetCode 207
+
+**Approach:** BFS – Kahn's Algorithm / Cycle Detection
+
+**Recognize it:** Each prerequisite pair `[course, prerequisite]` means the prerequisite must be completed before the course. Determine whether all courses can be completed.
+
+**How to start**
+1. Create one graph vertex for each course (`0` to `numCourses - 1`).
+2. For each pair `[course, prerequisite]`, add the directed edge `prerequisite -> course`.
+3. Calculate indegrees and enqueue all courses with indegree `0`.
+4. Process courses with Kahn's BFS, counting how many are completed.
+5. Return `true` only if the processed count equals `numCourses`.
+
+**Intuition:** A course with indegree `0` has no outstanding prerequisites. If a dependency cycle exists, the courses in that cycle can never become available, so not all courses can be processed.
+
+**Important edge direction:** For `[a,b]`, add `b -> a`, not `a -> b`.
+
+**Tests**
+```text
+numCourses = 2, prerequisites = [[1,0]]
+-> true
+
+numCourses = 2, prerequisites = [[1,0],[0,1]]
+-> false
+
+numCourses = 3, prerequisites = []
+-> true
+
+numCourses = 1, prerequisites = [[0,0]]
+-> false
+```
+
+**Complexity:** `O(V+E)` time and `O(V+E)` space including the adjacency list.
+
+---
+
+## 23. Course Schedule II — LeetCode 210
+
+**Approach:** BFS – Kahn's Algorithm / Topological Ordering
+
+**Recognize it:** The prerequisite relationships are given as in Course Schedule I, but instead of returning whether completion is possible, return an order in which to take every course.
+
+**How to start**
+1. Build the directed graph using `prerequisite -> course` for each pair `[course, prerequisite]`.
+2. Calculate indegrees.
+3. Enqueue every course with indegree `0`.
+4. Process the queue. Each removed course is appended to the answer array.
+5. Reduce the indegree of its outgoing neighbours and enqueue any neighbour whose indegree reaches `0`.
+6. If the number of processed courses is not `numCourses`, return an empty array because a cycle prevents a complete ordering. Otherwise return the answer array.
+
+**Intuition:** This is Course Schedule I with the actual topological ordering recorded. The same BFS both constructs the order and detects whether a cycle makes completion impossible.
+
+**Tests**
+```text
+numCourses = 2, prerequisites = [[1,0]]
+-> [0,1]
+
+numCourses = 4, prerequisites = [[1,0],[2,0],[3,1],[3,2]]
+-> [0,1,2,3] or [0,2,1,3]
+
+numCourses = 1, prerequisites = []
+-> [0]
+
+numCourses = 2, prerequisites = [[1,0],[0,1]]
+-> []
+```
+Multiple valid orders may exist. Validate an answer by checking that every prerequisite appears before its course.
+
+**Complexity:** `O(V+E)` time and `O(V+E)` space including the adjacency list.
+
 ---
 
 # Final Revision Checklist
@@ -636,12 +806,12 @@ Before coding a graph problem, ask:
 6. Can the graph/grid be disconnected? If yes, do I need an outer loop?
 7. When should I mark a node visited? Usually when enqueuing/pushing it or entering DFS.
 8. What extra state is required?
-    - Parent: undirected cycle detection.
-    - `pathVisited`: directed cycle detection.
-    - Colour: bipartite checking.
-    - Distance: shortest path.
-    - Component size: connected-region problems.
-    - Indegree/finishing order: topological sorting.
+   - Parent: undirected cycle detection.
+   - `pathVisited`: directed cycle detection.
+   - Colour: bipartite checking.
+   - Distance: shortest path.
+   - Component size: connected-region problems.
+   - Indegree/finishing order: topological sorting.
 9. What edge cases should I test: isolated node, disconnected graph, no sources, all-zero grid, cycle, no cycle, single-cell grid?
 10. Can I explain the intuition before writing code?
 
@@ -676,12 +846,8 @@ Before coding a graph problem, ask:
 | 23 | Course Schedule II (LeetCode 210) | BFS – Kahn's Algorithm |
 
 
-**Current roadmap: 19 problems.**
+**Current roadmap: 23 problems.**
 
-## Next topic: Topological Sort using BFS — Kahn's Algorithm
+## Next topic
 
-Study:
-- Indegree of a vertex.
-- Enqueue all vertices with indegree `0`.
-- Remove a vertex and reduce the indegree of its neighbours.
-- If fewer than `V` vertices are processed, the graph contains a cycle.
+The next recommended topic is **Topological Sort applications and variations**. The core BFS/DFS topological-sort patterns, directed-cycle detection, and Course Schedule I/II are now covered.
