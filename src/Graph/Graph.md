@@ -672,9 +672,8 @@ Before coding a graph problem, ask:
 | 19 | Topological Sort (GFG) | DFS + Stack |
 | 20 | Topological Sort using BFS (Kahn's Algorithm) | BFS – Indegree & Queue |
 | 21 | Detect Cycle in Directed Graph using BFS | BFS – Kahn's Algorithm |
-| # | Problem | Approach | Intuition |
-| 22 | Course Schedule (LeetCode 207) | BFS – Kahn's Algorithm |
-
+| 22 | Course Schedule (LeetCode 207) | BFS – Kahn's Algorithm | 
+| 23 | Course Schedule II (LeetCode 210) | BFS – Kahn's Algorithm |
 
 
 **Current roadmap: 19 problems.**
